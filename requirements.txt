@@ -1,0 +1,10 @@
+selenium
+Pillow
+easyocr
+numpy
+beautifulsoup4
+pynput
+torch
+torchvision
+groq
+pywebview

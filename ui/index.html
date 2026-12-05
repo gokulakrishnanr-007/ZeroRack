@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroRack</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Startup Splash Overlay (GK-Builds mark) -->
+  <div id="splash" class="splash hidden">
+    <div class="splash-inner">
+      <div class="splash-bot">
+        <svg class="robot-logo lg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M55 29H65L63 23H57L55 29Z" fill="#1E1B4B"/>
+          <line x1="60" y1="24" x2="60" y2="15" stroke="#1E1B4B" stroke-width="3.6" stroke-linecap="round"/>
+          <circle class="antenna-orb" cx="60" cy="12" r="5.5" fill="#F97316" stroke="#1E1B4B" stroke-width="3"/>
+          <rect x="14" y="47" width="13" height="25" rx="6.5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="3.5"/>
+          <rect x="93" y="47" width="13" height="25" rx="6.5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="3.5"/>
+          <rect x="38" y="80" width="44" height="15" rx="5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="3.5"/>
+          <rect x="24" y="31" width="72" height="53" rx="14" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="3.8"/>
+          <rect x="34" y="42" width="52" height="31" rx="9" fill="#1E1B4B"/>
+          <path class="visor-chevron" d="M52 49L67 57.5L52 66" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="splash-title">ZeroRack</div>
+      <div class="splash-divider"></div>
+      <div class="splash-mark">by <span>GK-Builds</span></div>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD VIEW ==================== -->
+  <div id="dashboard-view" class="app-shell hidden">
+    <!-- Branded Launch Overlay shown while browser starts -->
+    <div id="launch-overlay" class="splash launch-overlay hidden">
+      <div class="splash-inner">
+        <div class="splash-bot">
+          <svg class="robot-logo lg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M55 29H65L63 23H57L55 29Z" fill="#1E1B4B"/>
+            <line x1="60" y1="24" x2="60" y2="15" stroke="#1E1B4B" stroke-width="3.6" stroke-linecap="round"/>
+            <circle class="antenna-orb" cx="60" cy="12" r="5.5" fill="#F97316" stroke="#1E1B4B" stroke-width="3"/>
+            <rect x="14" y="47" width="13" height="25" rx="6.5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="3.5"/>
+            <rect x="93" y="47" width="13" height="25" rx="6.5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="3.5"/>
+            <rect x="38" y="80" width="44" height="15" rx="5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="3.5"/>
+            <rect x="24" y="31" width="72" height="53" rx="14" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="3.8"/>
+            <rect x="34" y="42" width="52" height="31" rx="9" fill="#1E1B4B"/>
+            <path class="visor-chevron" d="M52 49L67 57.5L52 66" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="splash-title">ZeroRack</div>
+        <div class="splash-divider"></div>
+        <div class="splash-mark">by <span>GK-Builds</span></div>
+        <div class="launch-status-pill">
+          <span class="launch-dot"></span>
+          <span id="launch-status">Opening browser...</span>
+        </div>
+        <button id="btn-cancel-launch" class="launch-cancel-btn" type="button">Cancel</button>
+      </div>
+    </div>
+    <header class="topbar">
+      <div class="brand">
+        <svg class="robot-logo sm" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M55 29H65L63 23H57L55 29Z" fill="#1E1B4B"/>
+          <line x1="60" y1="24" x2="60" y2="15" stroke="#1E1B4B" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="60" cy="12" r="5.5" fill="#F97316" stroke="#1E1B4B" stroke-width="3"/>
+          <rect x="14" y="47" width="13" height="25" rx="6.5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="4"/>
+          <rect x="93" y="47" width="13" height="25" rx="6.5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="4"/>
+          <rect x="38" y="80" width="44" height="15" rx="5" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="4"/>
+          <rect x="24" y="31" width="72" height="53" rx="14" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="4.2"/>
+          <rect x="34" y="42" width="52" height="31" rx="9" fill="#1E1B4B"/>
+          <path d="M52 49L67 57.5L52 66" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">ZeroRack</span>
+          <span id="dash-state-pill" class="state-pill idle">
+            <span class="dot"></span>
+            <span id="dash-state-label">Idle</span>
+          </span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="tab-btn active" data-tab="run">Run</button>
+        <button class="tab-btn" data-tab="account">Account</button>
+        <button class="tab-btn" data-tab="logs">Logs</button>
+      </nav>
+    </header>
+
+    <main class="content">
+      <!-- RUN TAB -->
+      <section id="tab-run" class="tab-panel active">
+        <div class="profile-strip">
+          <div class="profile-info">
+            <span id="profile-login" class="profile-id">Setup required</span>
+            <span class="sep">·</span>
+            <span id="profile-meta" class="profile-meta">auto browser</span>
+          </div>
+          <button id="btn-edit-account" class="ghost-link" type="button">Edit account</button>
+        </div>
+
+        <div class="section-head">
+          <h2>Select Language</h2>
+          <button id="btn-manual-lang" class="manual-chip" type="button">Manual on page</button>
+        </div>
+
+        <div id="language-grid" class="lang-grid"></div>
+      </section>
+
+      <!-- ACCOUNT TAB -->
+      <section id="tab-account" class="tab-panel">
+        <div id="account-banner" class="notice-banner hidden"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="inp-login">SkillRack Login ID</label>
+            <input id="inp-login" type="text" placeholder="SkillRack Login ID" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="inp-password">Password</label>
+            <div class="input-with-eye">
+              <input id="inp-password" type="password" placeholder="SkillRack password" autocomplete="off" />
+              <button class="eye-btn" type="button" data-toggle="inp-password" aria-label="Toggle password visibility"></button>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="inp-groq">Groq API Key</label>
+            <div class="input-with-eye">
+              <input id="inp-groq" type="password" placeholder="gsk_..." autocomplete="off" />
+              <button class="eye-btn" type="button" data-toggle="inp-groq" aria-label="Toggle API key visibility"></button>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="sel-browser">Browser</label>
+            <select id="sel-browser">
+              <option value="auto">Auto (Chrome → Edge → Firefox)</option>
+              <option value="chrome">Chrome</option>
+              <option value="edge">Edge</option>
+              <option value="firefox">Firefox</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="account-footer">
+          <span class="local-note">Account details stored locally</span>
+          <button id="btn-save-account" class="btn-secondary" type="button">Save &amp; Continue</button>
+        </div>
+      </section>
+
+      <!-- LOGS TAB -->
+      <section id="tab-logs" class="tab-panel">
+        <div class="logs-head">
+          <div class="stats-pills">
+            <span id="logs-solved" class="stat-chip solved">0 solved</span>
+            <span id="logs-retried" class="stat-chip">0 retried</span>
+            <span id="logs-timer" class="stat-chip">00:00</span>
+          </div>
+          <button id="btn-clear-logs" class="ghost-link" type="button">Clear</button>
+        </div>
+        <div id="log-output" class="terminal-box" role="log" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="action-row" id="idle-actions">
+        <button id="btn-start" class="btn-primary" type="button">
+          <span>Start ZeroRack</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div class="action-row hidden" id="running-actions">
+        <button id="btn-minimize-bar" class="btn-primary flex-1" type="button">Minimize to Bar</button>
+        <button id="btn-dash-pause" class="btn-secondary" type="button">Pause (F8)</button>
+        <button id="btn-dash-stop" class="btn-danger" type="button">Stop</button>
+      </div>
+      <div class="brand-footnote">Crafted by <strong>GK-Builds</strong></div>
+    </footer>
+  </div>
+
+  <!-- ==================== MINI BAR HUD VIEW ==================== -->
+  <div id="minibar-view" class="minibar-shell hidden">
+    <div class="mini-top">
+      <div class="mini-status-wrap pywebview-drag-region">
+        <svg class="robot-logo xs pywebview-drag-region" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M55 29H65L63 23H57L55 29Z" fill="#1E1B4B"/>
+          <line x1="60" y1="24" x2="60" y2="15" stroke="#1E1B4B" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="12" r="5.5" fill="#F97316" stroke="#1E1B4B" stroke-width="3.5"/>
+          <rect x="24" y="31" width="72" height="53" rx="14" fill="#FCFBF7" stroke="#1E1B4B" stroke-width="5"/>
+          <rect x="34" y="42" width="52" height="31" rx="9" fill="#1E1B4B"/>
+          <path d="M52 49L67 57.5L52 66" stroke="#10B981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="mini-dot" class="mini-dot active"></span>
+        <span id="mini-status" class="mini-status-text pywebview-drag-region">Starting...</span>
+      </div>
+
+      <span id="mini-stats" class="mini-stats pywebview-drag-region">0 solved · 00:00</span>
+
+      <div class="mini-controls">
+        <button id="btn-mini-pause" class="icon-btn" type="button" title="Pause / Resume (F8)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+        <button id="btn-mini-skip" class="icon-btn" type="button" title="Skip current challenge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="5" width="2.5" height="14" rx="1"/></svg>
+        </button>
+        <button id="btn-mini-expand" class="icon-btn" type="button" title="Expand Dashboard">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </button>
+        <button id="btn-mini-stop" class="mini-stop-btn" type="button">Stop</button>
+      </div>
+    </div>
+
+    <div class="mini-keypad" id="mini-keypad"></div>
+
+    <div id="mini-picker-wrap" class="mini-picker-wrap hidden">
+      <div id="mini-picker-list" class="mini-picker-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

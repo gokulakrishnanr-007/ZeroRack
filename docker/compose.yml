@@ -1,0 +1,20 @@
+services:
+  zerorack:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: zerorack
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - PYWEBVIEW_GUI=gtk
+      - GDK_BACKEND=x11
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - zerorack_easyocr:/root/.EasyOCR
+      - ./data:/app/data
+    stdin_open: true
+    tty: true
+
+volumes:
+  zerorack_easyocr:

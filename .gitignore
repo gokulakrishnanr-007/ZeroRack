@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-arch/
+venv/
+frontend_settings.json
+bot_progress.json
+.env
+*.log
+.DS_Store
+build/
+dist/
