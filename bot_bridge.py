@@ -35,7 +35,6 @@ LANGUAGE_OPTIONS: list[tuple[str, str]] = [
     ("5", "Data Structures in C"),
 ]
 VALID_LANGUAGE_CHOICES = {code for code, _ in LANGUAGE_OPTIONS} | {"manual"}
-VALID_LEVEL_CHOICES = {"1", "2", "3", "4", "5", "6"}
 
 
 def _extract_config_defaults() -> tuple[str, str]:
@@ -97,7 +96,6 @@ def load_settings() -> dict[str, str]:
         "groq_api_key": default_key,
         "groq_model": "auto",
         "browser": "auto",
-        "level_choice": "1",
         "language_choice": "1",
     }
 
@@ -105,15 +103,13 @@ def load_settings() -> dict[str, str]:
         try:
             stored = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
             if isinstance(stored, dict):
-                for key in ("login_id", "login_password", "groq_api_key", "groq_model", "browser", "level_choice", "language_choice"):
+                for key in ("login_id", "login_password", "groq_api_key", "groq_model", "browser", "language_choice"):
                     val = stored.get(key)
                     if isinstance(val, str) and val.strip():
                         settings[key] = val.strip() if key != "login_password" else val
         except Exception:
             pass
 
-    if settings["level_choice"] not in VALID_LEVEL_CHOICES:
-        settings["level_choice"] = "1"
     if settings["language_choice"] not in VALID_LANGUAGE_CHOICES:
         settings["language_choice"] = "1"
     if settings["browser"].lower() not in BROWSER_CHOICES:
@@ -128,9 +124,6 @@ def load_settings() -> dict[str, str]:
 
 def save_settings(settings: dict[str, str]) -> None:
     """Persist user preferences to frontend_settings.json."""
-    level = settings.get("level_choice", "1").strip()
-    if level not in VALID_LEVEL_CHOICES:
-        level = "1"
     lang = settings.get("language_choice", "1").strip()
     if lang not in VALID_LANGUAGE_CHOICES:
         lang = "1"
@@ -144,7 +137,6 @@ def save_settings(settings: dict[str, str]) -> None:
         "groq_api_key": settings.get("groq_api_key", "").strip(),
         "groq_model": model,
         "browser": browser,
-        "level_choice": level,
         "language_choice": lang,
     }
     SETTINGS_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -623,7 +615,6 @@ class BotProcessManager:
         language_choice: str = "1",
         groq_model: str = "auto",
         browser: str = "auto",
-        level_choice: str = "1",
     ) -> None:
         if self.is_running:
             return
@@ -642,7 +633,6 @@ class BotProcessManager:
         env["BOT_GROQ_API_KEY"] = groq_api_key
         env["BOT_GROQ_MODEL"] = groq_model or "auto"
         env["BOT_BROWSER"] = browser or "auto"
-        env["BOT_LEVEL_CHOICE"] = level_choice if level_choice in VALID_LEVEL_CHOICES else "1"
         env["BOT_LANGUAGE_CHOICE"] = language_choice
         env["CUDA_VISIBLE_DEVICES"] = ""
         env["NVIDIA_VISIBLE_DEVICES"] = ""

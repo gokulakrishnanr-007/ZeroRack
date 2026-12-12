@@ -384,45 +384,6 @@ html, body {
   color: #FFFFFF;
 }
 
-.level-hint {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--indigo-muted);
-}
-
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 7px;
-  margin-bottom: 13px;
-}
-
-.level-pill {
-  padding: 7px 6px;
-  background: var(--paper);
-  border: 1.5px solid var(--border);
-  border-radius: 8px;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--indigo);
-  text-align: center;
-  transition: all 0.15s ease;
-}
-
-.level-pill:hover {
-  border-color: #9F99B8;
-  transform: translateY(-1px);
-}
-
-.level-pill.selected {
-  border-color: var(--indigo);
-  background: var(--indigo);
-  color: #FFFFFF;
-  box-shadow: 0 2px 0 var(--indigo);
-}
-
 .lang-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

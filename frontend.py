@@ -291,7 +291,6 @@ class ZeroRackAPI:
 
     def start_bot(self, payload: dict[str, str]) -> bool:
         save_settings(payload)
-        level_choice = payload.get("level_choice", "1")
         lang_choice = payload.get("language_choice", "1")
         lang_label = dict(LANGUAGE_OPTIONS).get(lang_choice, "Manual Selection")
         browser = payload.get("browser", "auto")
@@ -304,7 +303,7 @@ class ZeroRackAPI:
             self._options = []
             self._status = "Opening browser..."
             self._logs = [
-                f"[ZeroRack by GK-Builds] Starting (Level {level_choice}, {lang_label}, browser: {browser})..."
+                f"[ZeroRack by GK-Builds] Starting ({lang_label}, browser: {browser})..."
             ]
 
         with self._win_lock:
@@ -317,7 +316,6 @@ class ZeroRackAPI:
             lang_choice,
             groq_model,
             browser,
-            level_choice,
         )
         return True
 
@@ -558,7 +556,7 @@ def main() -> None:
     screens = webview.screens
     sw = screens[0].width if screens else 1366
     sh = screens[0].height if screens else 768
-    dash_w, dash_h = 620, 560
+    dash_w, dash_h = 620, 502
     dash_x = max(0, (sw - dash_w) // 2)
     dash_y = max(0, (sh - dash_h) // 2 - 20)
 

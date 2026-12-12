@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import os
-
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -16,34 +14,23 @@ class LoginFailedError(Exception):
     """Raised when SkillRack rejects credentials or login fails to reach the dashboard."""
 
 
-def standard_navigation(driver, level: str | None = None) -> None:
-    lvl = (level or os.environ.get("BOT_LEVEL_CHOICE", "1")).strip()
-    if lvl not in {"1", "2", "3", "4", "5", "6"}:
-        lvl = "1"
-
+def standard_navigation(driver) -> None:
     WebDriverWait(driver, 8).until(
         EC.element_to_be_clickable((By.XPATH, "//a[@href='/faces/ui/profile.xhtml']"))
     ).click()
     WebDriverWait(driver, 8).until(
         EC.element_to_be_clickable((By.XPATH, "//a[@href='/faces/candidate/trackshome.xhtml']"))
     ).click()
-    try:
-        WebDriverWait(driver, 8).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, f"a[href='/faces/candidate/lev{lvl}.xhtml'], a[href*='lev{lvl}.xhtml']")
-            )
-        ).click()
-    except TimeoutException as exc:
-        raise LoginFailedError(
-            f"Level {lvl} is not available or unlocked on this SkillRack account."
-        ) from exc
+    WebDriverWait(driver, 8).until(
+        EC.element_to_be_clickable((By.XPATH, "//a[@href='/faces/candidate/lev1.xhtml']"))
+    ).click()
     WebDriverWait(driver, 8).until(
         EC.element_to_be_clickable(
             (By.XPATH, "//a[@href='/faces/candidate/codeprogramgroup.xhtml?gt=CODETUTOR']")
         )
     ).click()
 
-    print(f"✅ Navigated to Level {lvl} Language page successfully.")
+    print("✅ Navigated to Language successfully.")
 
 
 def login(driver, overlay) -> None:
