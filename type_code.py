@@ -138,24 +138,53 @@ def wait_for_execution_result(driver, timeout: float = 22.0) -> None:
         interruptible_sleep(0.45)
 
 
-def clicking_run_btn_once(driver, run_button_id: str) -> None:
+def _find_visible_run_button(driver, run_button_id: str):
+    """Return the first displayed & enabled Run button matching ID or label."""
+    locators = []
+    if run_button_id:
+        locators.append((By.ID, run_button_id))
+    locators.append((By.XPATH, "//button[contains(.,'Run')]"))
+    for by, sel in locators:
+        try:
+            for btn in driver.find_elements(by, sel):
+                if btn.is_displayed() and btn.is_enabled():
+                    return btn
+        except Exception:
+            continue
+    return None
+
+
+def clicking_run_btn_once(driver, run_button_id: str) -> bool:
     """Scroll to and click the Run button once, then wait for evaluation to finish."""
     print("🔁 Clicking Run button ")
     try:
-        run_button = WebDriverWait(driver, 10).until(
-            EC.element_to_be_clickable(
-                (By.XPATH, f"//button[@id='{run_button_id}' or contains(.,'Run')]")
-            )
-        )
+        run_button = None
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline:
+            check_runtime_controls()
+            run_button = _find_visible_run_button(driver, run_button_id)
+            if run_button is not None:
+                break
+            interruptible_sleep(0.25)
+
+        if run_button is None:
+            print("❌ Failed to click Run button one time: Run button not found or not clickable.")
+            return False
+
         driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", run_button)
-        time.sleep(0.2)
-        run_button.click()
+        interruptible_sleep(0.2)
+        try:
+            run_button.click()
+        except Exception:
+            driver.execute_script("arguments[0].click();", run_button)
         print("🚀 Run button clicked successfully one time.")
         wait_for_execution_result(driver)
+        return True
     except RuntimeControlInterrupted:
         raise
     except Exception as exc:
         print(f"❌ Failed to click Run button one time: {exc}")
+        return False
 
 
 def select_until_end(driver) -> None:

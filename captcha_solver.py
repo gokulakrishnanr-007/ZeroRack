@@ -124,21 +124,24 @@ def solve_captcha(driver, img_element_id):
 
 
 def monitor_Proceed_button_present(driver, element_checking_id, proceed_button_id):
-    """Continuously checks if a specific div (element_id) exists every 5 seconds.
+    """Continuously checks if a specific div (element_id) exists every second.
     - If present, waits for `proceed_button_id`.
     - If suddenly disappears, throws an error.
+    - Respects runtime Pause / Skip / Stop controls.
     """
+    from type_code import RuntimeControlInterrupted, check_runtime_controls
 
     print("⏳ Waiting for proceed button appear...")
     while True:
+        check_runtime_controls()
         try:
             # **Check if the element is present**
             element_checking = driver.find_elements(By.ID, element_checking_id) or driver.find_elements(By.XPATH, "//button[contains(.,'Run')]")
 
             if element_checking:
                 try:
-                    # **Wait for the proceed button to appear**
-                    proceed_button = WebDriverWait(driver, 5).until(EC.element_to_be_clickable((By.XPATH, f"//button[@id='{proceed_button_id}' or contains(.,'Proceed')]")))
+                    # **Wait briefly for the proceed button so Skip/Stop/Pause stay responsive**
+                    proceed_button = WebDriverWait(driver, 1).until(EC.element_to_be_clickable((By.XPATH, f"//button[@id='{proceed_button_id}' or contains(.,'Proceed')]")))
                     print("🎉 Proceed button found,\n🎊 Program Completed Successfully...\n\n")
                     proceed_button.click()
                     break
@@ -150,7 +153,9 @@ def monitor_Proceed_button_present(driver, element_checking_id, proceed_button_i
                 print(f"❌ Element '{element_checking_id}' disappeared unexpectedly. Exiting...")
                 raise RuntimeError(f"Element '{element_checking_id}' was expected but is no longer found.")
 
+        except RuntimeControlInterrupted:
+            raise
         except NoSuchElementException:
-            print(f"⛔ Element '{element_checking_id}' not found. Retrying in 5 seconds...")
+            print(f"⛔ Element '{element_checking_id}' not found. Retrying...")
 
 

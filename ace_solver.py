@@ -208,14 +208,22 @@ def handle_ace(
         else:
             smart_update_ace(driver, code, preserve_indent=is_python)
 
-        clicking_run_btn_once(driver, run_button_id)
+        clicked = clicking_run_btn_once(driver, run_button_id)
+        if not clicked:
+            clicked = clicking_run_btn_once(driver, run_button_id)
         if has_visible_proceed(driver):
             print("Ace Problem Passed!")
             return
 
+        if not clicked:
+            feedback = f"Previous code:\n{full_code_for_feedback}\n\nExecution Result:\nCould not click Run button."
+            print(f"Attempt {attempt + 1}/3 failed (Run button unclickable), retrying...")
+            continue
+
         err_snip = extract_execution_feedback(driver)
         if err_snip:
             feedback = f"Previous code:\n{full_code_for_feedback}\n\nExecution Result:\n{err_snip}"
-            print(f"Attempt {attempt + 1}/3 failed, retrying with output/expected feedback...")
+            short_err = err_snip.replace("\n", " | ")[:220]
+            print(f"Attempt {attempt + 1}/3 failed ({short_err}), retrying with output/expected feedback...")
         else:
             break
