@@ -110,7 +110,7 @@ def navigate_code_editor(
                 st.description_text_id = "div#j_id_6m"
 
         elif navigating_input_count == 3:
-            if driver.find_elements(By.ID, "j_id_4i:cttbl:0:j_id_4q"):
+            if driver.find_elements(By.ID, f"j_id_4i:cttbl:{navigate_choice}:j_id_4q"):
                 container_id = f"j_id_4i:cttbl:{navigate_choice}:j_id_4q"
             elif driver.find_elements(By.ID, f"cttbl:{navigate_choice}:j_id_4u"):
                 container_id = f"cttbl:{navigate_choice}:j_id_4u"
@@ -122,7 +122,7 @@ def navigate_code_editor(
                 container_id = (
                     fallback[0].get_attribute("id")
                     if fallback
-                    else f"cttbl:{navigate_choice}:j_id_4u"
+                    else f"j_id_4i:cttbl:{navigate_choice}:j_id_4q"
                 )
 
             st.first_container_button_class = container_id

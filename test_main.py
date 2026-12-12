@@ -482,7 +482,9 @@ class UCL:
 
     def restart_program(self) -> None:
         """Navigate back to Code Tutor root and restart main_program()."""
-        self._check_controls()
+        self.skip_event.clear()
+        if self.stop_event.is_set():
+            raise BotStoppedException("Automation stopped.")
         print("⚠ Restarting program...")
         standard_navigation(self.driver)
 
@@ -515,12 +517,14 @@ class UCL:
                 for navigating_input_count in range(1, 4):
                     self._check_controls()
                     navigate_choice = self.wait_for_user_input(navigating_input_count)
-                    navigate_code_editor(
+                    nav_err = navigate_code_editor(
                         self.driver,
                         navigate_choice,
                         navigating_input_count,
                         self.nav_state,
                     )
+                    if nav_err is not None:
+                        raise nav_err
                     time.sleep(0.3)
 
                 def inner_container_program() -> None:
