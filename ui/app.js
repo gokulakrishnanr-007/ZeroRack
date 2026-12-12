@@ -15,6 +15,16 @@
     { code: "5", badge: "DS", title: "Data Structures in C", sub: "Data structures" },
   ];
 
+  const LEVEL_META = [
+    { code: "1", label: "Level 1" },
+    { code: "2", label: "Level 2" },
+    { code: "3", label: "Level 3" },
+    { code: "4", label: "Level 4" },
+    { code: "5", label: "Level 5" },
+    { code: "6", label: "Level 6" },
+  ];
+
+  let selectedLevel = "1";
   let selectedLanguage = "1";
   let lastLogCount = 0;
   let lastOptionsKey = "";
@@ -68,6 +78,29 @@
       splash.classList.add("fade-out");
       setTimeout(() => splash.classList.add("hidden"), 360);
     }, 900);
+
+    // Render level selector above language grid
+    const levelGrid = document.getElementById("level-grid");
+    levelGrid.innerHTML = "";
+    LEVEL_META.forEach((lvl) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "level-pill";
+      btn.dataset.code = lvl.code;
+      btn.textContent = lvl.label;
+      btn.addEventListener("click", () => {
+        selectedLevel = lvl.code;
+        refreshLevelUI();
+      });
+      levelGrid.appendChild(btn);
+    });
+
+    const refreshLevelUI = () => {
+      document.querySelectorAll(".level-pill").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.code === selectedLevel);
+      });
+    };
+    refreshLevelUI();
 
     // Render language grid immediately
     const grid = document.getElementById("language-grid");
@@ -156,6 +189,7 @@
       groq_api_key: document.getElementById("inp-groq").value.trim(),
       browser: document.getElementById("sel-browser").value || "auto",
       groq_model: "auto",
+      level_choice: selectedLevel,
       language_choice: selectedLanguage,
     });
 
@@ -245,6 +279,8 @@
       document.getElementById("inp-password").value = state.settings.login_password || "";
       document.getElementById("inp-groq").value = state.settings.groq_api_key || "";
       document.getElementById("sel-browser").value = state.settings.browser || "auto";
+      selectedLevel = state.settings.level_choice || "1";
+      refreshLevelUI();
       selectedLanguage = state.settings.language_choice || "1";
       refreshLangUI();
     }
