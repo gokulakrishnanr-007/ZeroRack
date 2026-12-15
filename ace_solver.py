@@ -19,13 +19,16 @@ from type_code import (
 
 def _strip_code_fences(raw: str, preserve_indent: bool = False) -> str:
     m = re.search(r"<CODE>(?:\s*```\w*\n)?(.*?)(?:\n\s*```)?\s*</CODE>", raw, re.S)
-    code = m.group(1).strip("\r\n") if m else raw.strip()
+    if m:
+        code = m.group(1).strip("\r\n")
+    else:
+        code = re.sub(r"</?CODE>", "", raw).strip()
     lines = [
         (line.expandtabs(4).rstrip() if preserve_indent else line.lstrip())
         for line in code.splitlines()
         if not line.strip().startswith("```")
     ]
-    return "\n".join(lines)
+    return "\n".join(lines).strip()
 
 
 def _looks_like_full_starter_rewrite(starter: str, code: str, placeholder: dict) -> bool:
@@ -193,9 +196,15 @@ def handle_ace(
                 {"role": "user", "content": usr_msg},
             ],
             temperature=0.15 if feedback else 0,
+            max_completion_tokens=4096,
         )
-        raw = resp.choices[0].message.content.strip()
+        raw = (resp.choices[0].message.content or "").strip()
         code = _strip_code_fences(raw, preserve_indent=is_python)
+        if not code.strip():
+            print(f"⚠️ Groq returned empty code on Attempt {attempt + 1}/3; keeping existing editor code.")
+            if attempt + 1 < 3:
+                feedback = (feedback + "\n\n" if feedback else "") + "Previous response was empty. Output complete runnable code inside <CODE>...</CODE>."
+            continue
         print(f"Groq Ace Solution (Attempt {attempt + 1}/3):\n", code)
         overlay.set_status(f"Typing Attempt {attempt + 1}/3...")
 
