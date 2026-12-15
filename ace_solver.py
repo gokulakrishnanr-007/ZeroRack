@@ -45,18 +45,27 @@ def extract_execution_feedback(driver) -> str | None:
             let parts = [];
             let errEl = document.getElementById('errormsg_content');
             if (errEl && errEl.innerText && errEl.innerText.trim()) {
-                parts.push('Error Banner:\\n' + errEl.innerText.trim());
+                let errTxt = errEl.innerText
+                    .split(/\\r?\\n/)
+                    .map(s => s.trim())
+                    .filter(s => s && s !== 'ui-button')
+                    .join('\\n');
+                if (errTxt) parts.push('Error Banner:\\n' + errTxt);
             }
             document.querySelectorAll('.ui-messages-error, .ui-message-error').forEach(el => {
                 let t = (el.innerText || '').trim();
-                if (t && !parts.includes(t)) parts.push(t);
+                if (t && t !== 'ui-button' && !parts.includes(t)) parts.push(t);
             });
             document.querySelectorAll('table').forEach(tbl => {
                 let txt = (tbl.innerText || '');
+                if (/run with a custom test case/i.test(txt) && !/expected\\s*output|your\\s*output|actual\\s*output/i.test(txt)) {
+                    return;
+                }
                 if (/expected\\s*output|your\\s*output|actual\\s*output|input/i.test(txt)) {
                     let rows = Array.from(tbl.querySelectorAll('tr')).map(tr =>
                         Array.from(tr.querySelectorAll('th,td'))
                             .map(cell => (cell.innerText || '').replace(/\\s+/g, ' ').trim())
+                            .filter(c => c && c !== 'ui-button' && !/^run with a custom test case/i.test(c))
                             .join(' | ')
                     ).filter(Boolean);
                     if (rows.length) parts.push('Test Case Output:\\n' + rows.join('\\n'));
@@ -159,12 +168,23 @@ def handle_ace(
             f"Current editor starter code:\n{starter}"
         )
         if feedback:
-            usr_msg += (
-                f"\n\nPREVIOUS ATTEMPT FAILED!\n{feedback}\n\n"
-                "Analyze the compiler error or compare Your Output vs Expected Output carefully "
-                "(check spacing, newlines, edge cases, integer overflow, and loop bounds), "
-                "fix the bug, and output the full corrected code inside <CODE>...</CODE>!"
-            )
+            low_fb = feedback.lower()
+            if "private" in low_fb or "hidden" in low_fb:
+                usr_msg += (
+                    f"\n\nPREVIOUS ATTEMPT FAILED!\n{feedback}\n\n"
+                    "A PRIVATE/HIDDEN test case failed with no Input/Expected Output shown. "
+                    "Re-read EVERY sentence and constraint in the Problem statement word-for-word — "
+                    "do NOT assume a standard textbook variant (check directional restrictions, allowed operations, "
+                    "tie-breakers, boundary values, edge cases, integer overflow, and exact output formatting), "
+                    "fix the logic, and output the full corrected code inside <CODE>...</CODE>!"
+                )
+            else:
+                usr_msg += (
+                    f"\n\nPREVIOUS ATTEMPT FAILED!\n{feedback}\n\n"
+                    "Analyze the compiler error or compare Your Output vs Expected Output carefully "
+                    "(check spacing, newlines, edge cases, integer overflow, and loop bounds), "
+                    "fix the bug, and output the full corrected code inside <CODE>...</CODE>!"
+                )
 
         resp = apicall.chat_completion(
             model=best,
@@ -217,13 +237,19 @@ def handle_ace(
 
         if not clicked:
             feedback = f"Previous code:\n{full_code_for_feedback}\n\nExecution Result:\nCould not click Run button."
-            print(f"Attempt {attempt + 1}/3 failed (Run button unclickable), retrying...")
+            if attempt + 1 < 3:
+                print(f"Attempt {attempt + 1}/3 failed (Run button unclickable), retrying...")
+            else:
+                print("Attempt 3/3 failed (Run button unclickable), switching to manual Proceed wait.")
             continue
 
         err_snip = extract_execution_feedback(driver)
         if err_snip:
             feedback = f"Previous code:\n{full_code_for_feedback}\n\nExecution Result:\n{err_snip}"
             short_err = err_snip.replace("\n", " | ")[:220]
-            print(f"Attempt {attempt + 1}/3 failed ({short_err}), retrying with output/expected feedback...")
+            if attempt + 1 < 3:
+                print(f"Attempt {attempt + 1}/3 failed ({short_err}), retrying with output/expected feedback...")
+            else:
+                print(f"Attempt 3/3 failed ({short_err}), switching to manual Proceed wait.")
         else:
             break
